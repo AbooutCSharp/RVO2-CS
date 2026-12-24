@@ -34,11 +34,14 @@
 # <https://gamma.cs.unc.edu/RVO2/>
 #
 
-cmake_minimum_required(VERSION 3.10 FATAL_ERROR)
-project(RVOCS
+cmake_minimum_required(VERSION 3.26)
+project(
+  RVOCS
   VERSION 2.1.0
   DESCRIPTION "Optimal Reciprocal Collision Avoidance for C#"
-  LANGUAGES NONE)
+  HOMEPAGE_URL https://gamma.cs.unc.edu/RVO2/
+  LANGUAGES NONE
+)
 
 include(CTest)
 

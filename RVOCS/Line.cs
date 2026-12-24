@@ -33,12 +33,13 @@
 
 namespace RVO
 {
-    /**
-     * <summary>Defines a directed line.</summary>
-     */
+    /// <summary>Defines a directed line.</summary>
     public struct Line
     {
-        public Vector2 direction;
-        public Vector2 point;
+        /// <summary>The direction of the directed line.</summary>
+        public Vector2 Direction;
+
+        /// <summary>A point on the directed line.</summary>
+        public Vector2 Point;
     }
 }

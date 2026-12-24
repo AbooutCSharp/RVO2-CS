@@ -35,159 +35,121 @@ using System;
 
 namespace RVO
 {
-    /**
-     * <summary>Contains functions and constants used in multiple classes.
-     * </summary>
-     */
+    /// <summary>Contains functions and constants used in multiple classes.
+    /// </summary>
     public struct RVOMath
     {
-        /**
-         * <summary>A sufficiently small positive number.</summary>
-         */
+        /// <summary>A sufficiently small positive number.</summary>
         internal const float RVO_EPSILON = 0.00001f;
 
-        /**
-         * <summary>Computes the length of a specified two-dimensional vector.
-         * </summary>
-         *
-         * <param name="vector">The two-dimensional vector whose length is to be
-         * computed.</param>
-         * <returns>The length of the two-dimensional vector.</returns>
-         */
-        public static float abs(Vector2 vector)
+        /// <summary>Computes the length of a specified two-dimensional vector.
+        /// </summary>
+        ///
+        /// <param name="vector">The two-dimensional vector whose length is to be
+        /// computed.</param>
+        /// <returns>The length of the two-dimensional vector.</returns>
+        public static float Abs(Vector2 vector)
         {
-            return sqrt(absSq(vector));
+            return MathF.Sqrt(AbsSq(vector));
         }
 
-        /**
-         * <summary>Computes the squared length of a specified two-dimensional
-         * vector.</summary>
-         *
-         * <returns>The squared length of the two-dimensional vector.</returns>
-         *
-         * <param name="vector">The two-dimensional vector whose squared length
-         * is to be computed.</param>
-         */
-        public static float absSq(Vector2 vector)
+        /// <summary>Computes the squared length of a specified two-dimensional
+        /// vector.</summary>
+        ///
+        /// <returns>The squared length of the two-dimensional vector.</returns>
+        ///
+        /// <param name="vector">The two-dimensional vector whose squared length
+        /// is to be computed.</param>
+        public static float AbsSq(Vector2 vector)
         {
             return vector * vector;
         }
 
-        /**
-         * <summary>Computes the normalization of the specified two-dimensional
-         * vector.</summary>
-         *
-         * <returns>The normalization of the two-dimensional vector.</returns>
-         *
-         * <param name="vector">The two-dimensional vector whose normalization
-         * is to be computed.</param>
-         */
-        public static Vector2 normalize(Vector2 vector)
+        /// <summary>Computes the normalization of the specified two-dimensional
+        /// vector.</summary>
+        ///
+        /// <returns>The normalization of the two-dimensional vector.</returns>
+        ///
+        /// <param name="vector">The two-dimensional vector whose normalization
+        /// is to be computed.</param>
+        public static Vector2 Normalize(Vector2 vector)
         {
-            return vector / abs(vector);
+            float length = Abs(vector);
+
+            if (length <= RVO_EPSILON)
+            {
+                return new Vector2(0.0f, 0.0f);
+            }
+
+            return vector / length;
         }
 
-        /**
-         * <summary>Computes the determinant of a two-dimensional square matrix
-         * with rows consisting of the specified two-dimensional vectors.
-         * </summary>
-         *
-         * <returns>The determinant of the two-dimensional square matrix.
-         * </returns>
-         *
-         * <param name="vector1">The top row of the two-dimensional square
-         * matrix.</param>
-         * <param name="vector2">The bottom row of the two-dimensional square
-         * matrix.</param>
-         */
-        internal static float det(Vector2 vector1, Vector2 vector2)
+        /// <summary>Computes the determinant of a two-dimensional square matrix
+        /// with rows consisting of the specified two-dimensional vectors.
+        /// </summary>
+        ///
+        /// <returns>The determinant of the two-dimensional square matrix.
+        /// </returns>
+        ///
+        /// <param name="vector1">The top row of the two-dimensional square
+        /// matrix.</param>
+        /// <param name="vector2">The bottom row of the two-dimensional square
+        /// matrix.</param>
+        internal static float Det(Vector2 vector1, Vector2 vector2)
         {
-            return vector1.x_ * vector2.y_ - vector1.y_ * vector2.x_;
+            return vector1._x * vector2._y - vector1._y * vector2._x;
         }
 
-        /**
-         * <summary>Computes the squared distance from a line segment with the
-         * specified endpoints to a specified point.</summary>
-         *
-         * <returns>The squared distance from the line segment to the point.
-         * </returns>
-         *
-         * <param name="vector1">The first endpoint of the line segment.</param>
-         * <param name="vector2">The second endpoint of the line segment.
-         * </param>
-         * <param name="vector3">The point to which the squared distance is to
-         * be calculated.</param>
-         */
-        internal static float distSqPointLineSegment(Vector2 vector1, Vector2 vector2, Vector2 vector3)
+        /// <summary>Computes the squared distance from a line segment with the
+        /// specified endpoints to a specified point.</summary>
+        ///
+        /// <returns>The squared distance from the line segment to the point.
+        /// </returns>
+        ///
+        /// <param name="vector1">The first endpoint of the line segment.</param>
+        /// <param name="vector2">The second endpoint of the line segment.
+        /// </param>
+        /// <param name="vector3">The point to which the squared distance is to
+        /// be calculated.</param>
+        internal static float DistSqPointLineSegment(Vector2 vector1, Vector2 vector2, Vector2 vector3)
         {
-            float r = ((vector3 - vector1) * (vector2 - vector1)) / absSq(vector2 - vector1);
+            float lengthSq = AbsSq(vector2 - vector1);
+
+            if (lengthSq <= RVO_EPSILON * RVO_EPSILON)
+            {
+                /* Degenerate segment: both endpoints are the same point. */
+                return AbsSq(vector3 - vector1);
+            }
+
+            float r = ((vector3 - vector1) * (vector2 - vector1)) / lengthSq;
 
             if (r < 0.0f)
             {
-                return absSq(vector3 - vector1);
+                return AbsSq(vector3 - vector1);
             }
 
             if (r > 1.0f)
             {
-                return absSq(vector3 - vector2);
+                return AbsSq(vector3 - vector2);
             }
 
-            return absSq(vector3 - (vector1 + r * (vector2 - vector1)));
+            return AbsSq(vector3 - (vector1 + r * (vector2 - vector1)));
         }
 
-        /**
-         * <summary>Computes the absolute value of a float.</summary>
-         *
-         * <returns>The absolute value of the float.</returns>
-         *
-         * <param name="scalar">The float of which to compute the absolute
-         * value.</param>
-         */
-        internal static float fabs(float scalar)
+        /// <summary>Computes the signed distance from a line connecting the
+        /// specified points to a specified point.</summary>
+        ///
+        /// <returns>Positive when the point c lies to the left of the line ab.
+        /// </returns>
+        ///
+        /// <param name="a">The first point on the line.</param>
+        /// <param name="b">The second point on the line.</param>
+        /// <param name="c">The point to which the signed distance is to be
+        /// calculated.</param>
+        internal static float LeftOf(Vector2 a, Vector2 b, Vector2 c)
         {
-            return Math.Abs(scalar);
+            return Det(a - c, b - a);
         }
 
-        /**
-         * <summary>Computes the signed distance from a line connecting the
-         * specified points to a specified point.</summary>
-         *
-         * <returns>Positive when the point c lies to the left of the line ab.
-         * </returns>
-         *
-         * <param name="a">The first point on the line.</param>
-         * <param name="b">The second point on the line.</param>
-         * <param name="c">The point to which the signed distance is to be
-         * calculated.</param>
-         */
-        internal static float leftOf(Vector2 a, Vector2 b, Vector2 c)
-        {
-            return det(a - c, b - a);
-        }
-
-        /**
-         * <summary>Computes the square of a float.</summary>
-         *
-         * <returns>The square of the float.</returns>
-         *
-         * <param name="scalar">The float to be squared.</param>
-         */
-        internal static float sqr(float scalar)
-        {
-            return scalar * scalar;
-        }
-
-        /**
-         * <summary>Computes the square root of a float.</summary>
-         *
-         * <returns>The square root of the float.</returns>
-         *
-         * <param name="scalar">The float of which to compute the square root.
-         * </param>
-         */
-        internal static float sqrt(float scalar)
-        {
-            return (float)Math.Sqrt(scalar);
-        }
     }
 }

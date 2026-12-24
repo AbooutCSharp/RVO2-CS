@@ -1,3 +1,5 @@
+# syntax=docker.io/docker/dockerfile:1
+
 #
 # Dockerfile
 # RVO2 Library C#
@@ -31,61 +33,94 @@
 # <https://gamma.cs.unc.edu/RVO2/>
 #
 
-FROM ubuntu:22.04
+FROM ubuntu:26.04
+ARG TARGETARCH
 LABEL org.opencontainers.image.authors="Jur van den Berg, Stephen J. Guy, Jamie Snape, Ming C. Lin, Dinesh Manocha"
-LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:22.04"
+LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:26.04"
 LABEL org.opencontainers.image.description="Optimal Reciprocal Collision Avoidance for C#"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 LABEL org.opencontainers.image.source="https://github.com/snape/RVO2/"
 LABEL org.opencontainers.image.title="RVO2 Library C#"
 LABEL org.opencontainers.image.url="https://gamma.cs.unc.edu/RVO2/"
 LABEL org.opencontainers.image.vendor="University of North Carolina at Chapel Hill"
-ENV LANG C.UTF-8
-ENV LOGNAME root
-ENV SHELL /bin/bash
-ENV USER root
+LABEL org.opencontainers.image.version="2.1.0"
+ENV LANG=C.UTF-8
+ENV LOGNAME=root
+ENV USER=root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+# hadolint ignore=DL3008,DL3013
 RUN export DEBIAN_FRONTEND=noninteractive \
   && apt-get update -qq \
   && apt-get install --no-install-recommends -o Dpkg::Use-Pty=0 -qy \
     ca-certificates \
-    cmake-format \
+    cmake \
+    codespell \
+    curl \
     dirmngr \
-    dotnet6 \
-    dpkg \
+    dotnet-sdk-10.0 \
+    doxygen \
     dpkg-dev \
     file \
     git \
     gnupg \
-    libgssapi-krb5-2 \
-    libicu70 \
-    libssl3 \
-    libstdc++6 \
+    graphviz \
+    libicu78 \
     make \
-    mono-complete \
+    markdownlint \
     nano \
     netbase \
     ninja-build \
-    npm \
+    openssh-client \
+    pipx \
     python3 \
+    python3-click \
+    python3-dateutil \
+    python3-docopt \
+    python3-jsonschema \
+    python3-pathspec \
+    python3-pip \
+    python3-pygments \
+    python3-pykwalify \
+    python3-requests \
+    python3-ruamel.yaml \
+    python3-venv \
     reuse \
-    unzip \
-    wget \
+    shellcheck \
+    sudo \
     yamllint \
-    zlib1g-dev \
-  && wget -qO - https://bazel.build/bazel-release.pub.gpg | gpg --dearmor - \
-    > /usr/share/keyrings/bazel-archive-keyring.gpg \
-  && echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/bazel-archive-keyring.gpg] https://storage.googleapis.com/bazel-apt stable jdk1.8' \
-    > /etc/apt/sources.list.d/bazel.list \
-  && wget -qO - https://apt.kitware.com/keys/kitware-archive-latest.asc \
-    | gpg --dearmor - > /usr/share/keyrings/kitware-archive-keyring.gpg \
-  && echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/kitware-archive-keyring.gpg] https://apt.kitware.com/ubuntu jammy main' \
-    > /etc/apt/sources.list.d/kitware.list \
-  && apt-get update -qq \
-  && apt-get install --no-install-recommends -o Dpkg::Use-Pty=0 -qy \
-    bazel \
-    cmake \
+    zlib1g \
   && rm -rf /var/lib/apt/lists/* \
-  && npm install -g \
-    @bazel/buildifier \
-    jsonlint \
-    markdownlint-cli
+  && curl -fsSLO \
+    https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-${TARGETARCH:-amd64}.deb \
+  && dpkg -i bazelisk-${TARGETARCH:-amd64}.deb \
+  && rm -rf bazelisk-${TARGETARCH:-amd64}.deb \
+  && curl -fsSL \
+    https://github.com/bazelbuild/buildtools/releases/latest/download/buildifier-linux-${TARGETARCH:-amd64} \
+    -o /usr/local/bin/buildifier \
+  && curl -fsSL \
+    https://github.com/bazelbuild/buildtools/releases/latest/download/buildozer-linux-${TARGETARCH:-amd64} \
+    -o /usr/local/bin/buildozer \
+  && curl -fsSL \
+    "https://github.com/hadolint/hadolint/releases/latest/download/hadolint-linux-$([ "${TARGETARCH:-amd64}" = "arm64" ] && echo arm64 || echo x86_64)" \
+    -o /usr/local/bin/hadolint \
+  && chmod +x \
+    /usr/local/bin/buildifier \
+    /usr/local/bin/buildozer \
+    /usr/local/bin/hadolint \
+  && curl -fsSL \
+    https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash \
+    | bash -s -- '' /usr/local/bin \
+  && pipx install --global \
+    cffconvert \
+    check-jsonschema \
+    gersemi \
+    lizard \
+    pre-commit \
+  && echo "ubuntu ALL=(root) NOPASSWD:ALL" > /etc/sudoers.d/ubuntu \
+  && chmod 0440 /etc/sudoers.d/ubuntu
+ENV LOGNAME=ubuntu
+ENV SHELL=/bin/bash
+ENV USER=ubuntu
+# hadolint ignore=DL3066
+USER ubuntu
+WORKDIR /workspace

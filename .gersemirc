@@ -1,5 +1,7 @@
+# -*- mode: yaml; -*-
+# vi: set ft=yaml:
 #
-# requirements.txt
+# .gersemirc
 # RVO2 Library C#
 #
 # SPDX-FileCopyrightText: 2008 University of North Carolina at Chapel Hill
@@ -31,5 +33,7 @@
 # <https://gamma.cs.unc.edu/RVO2/>
 #
 
-cffconvert
-reuse
+# yamllint disable-line rule:line-length
+# yaml-language-server: $schema=https://raw.githubusercontent.com/BlankSpruce/gersemi/0.27.2/gersemi/configuration.schema.json
+---
+indent: 2

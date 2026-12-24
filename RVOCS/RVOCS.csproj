@@ -33,15 +33,15 @@ United States of America
 -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>RVO</RootNamespace>
     <PackageId>RVOCS</PackageId>
-    <PackageVersion>2.2.0</PackageVersion>
+    <PackageVersion>2.1.0</PackageVersion>
     <Authors>Jur van den Berg, Stephen J. Guy, Jamie Snape, Ming C. Lin, Dinesh Manocha</Authors>
     <Title>RVO2 Library C#</Title>
     <Description>Optimal Reciprocal Collision Avoidance for C#</Description>
     <Copyright>2008 University of North Carolina at Chapel Hill</Copyright>
-    <PackageLicense>Apache-2.0</PackageLicense>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://gamma.cs.unc.edu/RVO2/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/snape/RVO2-CS</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
